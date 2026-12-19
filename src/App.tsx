@@ -217,7 +217,19 @@ async function fetchAllRows<T>(table: string): Promise<T[]> {
   return rows;
 }
 
-export function App() {
+export function getPartSlug(p: any): string {
+  const map: Record<string, string> = {
+    а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',
+    н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sch',
+    ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'
+  };
+  const raw = String(p?.clean_article || p?.article || 'part').toLowerCase();
+  const tr = raw.split('').map((c) => map[c] ?? c).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'part';
+  const idPart = String(p?.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 8).toLowerCase();
+  return tr + '-' + idPart;
+}
+
+function App() {
   const [products, setProducts] = useState<Product[]>([]);
   const [crosses, setCrosses] = useState<CrossItem[]>([]);
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
@@ -738,7 +750,7 @@ export function App() {
             <button
               type="button"
               onClick={() => {
-                pushUrl('/catalog/to');
+                window.history.pushState({}, '', '/catalog/to'); window.dispatchEvent(new PopStateEvent('popstate'));
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               style={{
@@ -757,7 +769,7 @@ export function App() {
             <button
               type="button"
               onClick={() => {
-                if (routePath !== '/') pushUrl('/');
+                if (window.location.pathname !== '/') { window.history.pushState({}, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); }
                 setVinDetails((prev) => prev || '🎄 Новогодняя акция (подарок / бесплатная доставка): ');
                 setTimeout(() => document.getElementById('vin-form')?.scrollIntoView({ behavior: 'smooth' }), 100);
               }}
@@ -1181,7 +1193,20 @@ export function App() {
                               : 'В наличии'}
                           </span>
                         </div>
-                        <h3 className="card-title">{cleanName}</h3>
+                        <h3 className="card-title">
+                            <a
+                              href={'/part/' + getPartSlug(item) + '/'}
+                              onClick={(e) => {
+                                if (!e.ctrlKey && !e.metaKey && e.button === 0) {
+                                  e.preventDefault();
+                                  setActiveModalProduct(item);
+                                }
+                              }}
+                              style={{ color: 'inherit', textDecoration: 'none' }}
+                            >
+                              {cleanName}
+                            </a>
+                          </h3>
                         {brandClean && <div className="card-sku">Бренд: {brandClean}</div>}
                         {art && <div className="card-sku">Арт: {art}</div>}
                       </div>
