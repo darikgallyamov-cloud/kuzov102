@@ -713,6 +713,31 @@ function App() {
               {apiLoading ? 'Поиск...' : 'Найти'}
             </button>
           </form>
+          <a
+            href="/catalog/to"
+            onClick={(e) => {
+              e.preventDefault();
+              window.location.href = '/catalog/to';
+            }}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
+              color: '#fff',
+              border: '1.5px solid #93c5fd',
+              borderRadius: 10,
+              padding: '10px 14px',
+              fontSize: 14,
+              fontWeight: 800,
+              textDecoration: 'none',
+              boxShadow: '0 4px 14px rgba(37, 99, 235, 0.45)',
+              whiteSpace: 'nowrap'
+            }}
+          >
+            <span>📋 Каталог ТО</span>
+            <span style={{ background: 'rgba(255,255,255,0.2)', padding: '2px 6px', borderRadius: 6, fontSize: 11 }}>67 марок</span>
+          </a>
           <button type="button" className="btn btn-primary" onClick={() => setCartOpen(true)}>
             {'Корзина' + (totalCount > 0 ? ' (' + totalCount + ')' : '')}
           </button>
@@ -802,6 +827,22 @@ function App() {
             </p>
             <div className="hero-actions">
               <a href="#catalog" className="btn btn-primary">Смотреть каталог</a>
+                <a
+                  href="/catalog/to"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    window.location.href = '/catalog/to';
+                  }}
+                  className="btn"
+                  style={{
+                    background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
+                    color: '#fff',
+                    border: '1px solid #60a5fa',
+                    fontWeight: 700
+                  }}
+                >
+                  📋 Подбор запчастей ТО
+                </a>
               <button type="button" className="btn btn-secondary" onClick={() => setProfileOpen(true)}>
                 {clientSession ? 'Мой Гараж (' + clientSession.garage.length + ')' : 'Личный кабинет (скидки до 20%)'}
               </button>
