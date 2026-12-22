@@ -1152,6 +1152,7 @@ function App() {
           )}
 
           <div className="cats">
+            <button type="button" onClick={() => setShowToCatalog((p) => !p)} className={showToCatalog ? "cat-btn active" : "cat-btn"} style={{ borderColor: "#3b82f6", background: showToCatalog ? "#2563eb" : "rgba(37, 99, 235, 0.22)", color: "#fff", fontWeight: 800 }}>📋 Каталог ТО</button>
             <button
               type="button"
               onClick={() => setShowToCatalog((prev) => !prev)}
