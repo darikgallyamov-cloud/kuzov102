@@ -330,6 +330,7 @@ async function main() {
   const catByName = new Map(CATEGORIES_META.map((c) => [c.name, c]));
 
   const byCategory = new Map();
+  const yml = []; const ymlOffers = []; const ymlCats = new Map();
   for (const p of products) {
     const cName = p.category || 'Разное';
     if (!byCategory.has(cName)) byCategory.set(cName, []);
@@ -530,6 +531,26 @@ async function main() {
         '</div>' + siblingHtml,
     }));
     urls.push(fullUrl);
+    if (price > 0) yml.push(`<offer id="${yml.length+1}" available="true"><url>${esc(fullUrl)}</url><price>${Math.round(price)}</price><currencyId>RUR</currencyId><categoryId>1</categoryId>${isGoodImg?`<picture>${esc(imgUrl)}</picture>`:""}<name>${esc(p.name)}</name>${brand?`<vendor>${esc(brand)}</vendor>`:""}${art?`<vendorCode>${esc(art)}</vendorCode>`:""}</offer>`);
+    if (price > 0) {
+      const catName = String(p.category || 'Кузовные детали').trim();
+      if (!ymlCats.has(catName)) ymlCats.set(catName, ymlCats.size + 1);
+      const catId = ymlCats.get(catName);
+      const offerId = String(p.id || ymlOffers.length + 1).replace(/[^a-zA-Z0-9_-]/g, '');
+      ymlOffers.push(
+        '      <offer id="' + offerId + '" available="true">' +
+        '<url>' + esc(fullUrl) + '</url>' +
+        '<price>' + Math.round(price) + '</price>' +
+        '<currencyId>RUR</currencyId>' +
+        '<categoryId>' + catId + '</categoryId>' +
+        (isGoodImg ? '<picture>' + esc(imgUrl) + '</picture>' : '') +
+        '<name>' + esc(p.name) + '</name>' +
+        (brand ? '<vendor>' + esc(brand) + '</vendor>' : '') +
+        (art ? '<vendorCode>' + esc(art) + '</vendorCode>' : '') +
+        '<description>' + esc((p.description || p.name) + '. В наличии и под заказ в магазине Кузов-102 (Уфа).') + '</description>' +
+        '</offer>'
+      );
+    }
   }
 
   // 5. Три ссылки в шапку/подвал
@@ -556,6 +577,30 @@ async function main() {
   ].join('\n');
 
   fs.writeFileSync(path.join(OUT_DIR, 'sitemap.xml'), sitemap, 'utf8');
+  const ymlCatsXml = Array.from(ymlCats.entries()).map(([name, id]) => '      <category id="' + id + '">' + esc(name) + '</category>').join('\n');
+  const ymlXml = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<yml_catalog date="' + new Date().toISOString().slice(0, 16).replace('T', ' ') + '">',
+    '  <shop>',
+    '    <name>КУЗОВ-102</name>',
+    '    <company>Магазин автозапчастей КУЗОВ-102 (Уфа)</company>',
+    '    <url>' + DOMAIN + '</url>',
+    '    <currencies><currency id="RUR" rate="1"/></currencies>',
+    '    <categories>',
+    ymlCatsXml,
+    '    </categories>',
+    '    <offers>',
+    ymlOffers.join('\n'),
+    '    </offers>',
+    '  </shop>',
+    '</yml_catalog>'
+  ].join('\n');
+  fs.writeFileSync(path.join(OUT_DIR, 'yml-feed.xml'), ymlXml, 'utf8');
+  console.log('8. Сгенерирован yml-feed.xml для Яндекс.Вебмастера, товаров в фиде =', ymlOffers.length);
+
+  fs.writeFileSync(path.join(OUT_DIR, 'yml-feed.xml'), `<?xml version="1.0" encoding="UTF-8"?><yml_catalog date="2026-12-19 12:00"><shop><name>КУЗОВ-102</name><company>КУЗОВ-102 Уфа</company><url>${DOMAIN}</url><currencies><currency id="RUR" rate="1"/></currencies><categories><category id="1">Автозапчасти</category></categories><offers>
+` + yml.join('\n') + '\n</offers></shop></yml_catalog>', 'utf8');
+  console.log('8. yml-feed.xml готов, товаров =', yml.length);
   fs.writeFileSync(path.join(OUT_DIR, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: ' + DOMAIN + '/sitemap.xml\n', 'utf8');
   console.log('ГОТОВО! Всего URL в sitemap.xml =', urls.length);
 }
