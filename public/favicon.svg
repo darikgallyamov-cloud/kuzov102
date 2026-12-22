@@ -1,0 +1,8 @@
+<svg xmlns="http://w3.org" viewBox="0 0 120 120" width="120" height="120">
+  <rect x="4" y="4" width="112" height="112" rx="24" fill="#ffffff" stroke="#163a82" stroke-width="8"/>
+  <path d="M26 70 L34 46 C36 41 40 38 46 38 L74 38 C80 38 84 41 86 46 L94 70 L98 73 L98 86 L88 86 L88 80 L32 80 L32 86 L22 86 L22 73 Z" fill="none" stroke="#163a82" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="38" cy="70" r="6" fill="#163a82"/>
+  <circle cx="82" cy="70" r="6" fill="#163a82"/>
+  <rect x="20" y="92" width="80" height="16" rx="4" fill="#163a82"/>
+  <text x="60" y="104" font-family="Arial, sans-serif" font-weight="900" font-size="11" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">KUZOV-102</text>
+</svg>

@@ -239,6 +239,8 @@ function App() {
   const [activeModalProduct, setActiveModalProduct] = useState<Product | null>(null);
   const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get('q') || '');
   const [category, setCategory] = useState('Все');
+  const [showToCatalog, setShowToCatalog] = useState(false);
+  const [toBrand, setToBrand] = useState('LADA Vesta / Granta');
   const [onlyInStock, setOnlyInStock] = useState(false);
   const [hideMinor, setHideMinor] = useState(false);
   const [sortBy, setSortBy] = useState<'default' | 'price_asc' | 'price_desc'>('default');
@@ -713,31 +715,6 @@ function App() {
               {apiLoading ? 'Поиск...' : 'Найти'}
             </button>
           </form>
-          <a
-            href="/catalog/to"
-            onClick={(e) => {
-              e.preventDefault();
-              window.location.href = '/catalog/to';
-            }}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
-              color: '#fff',
-              border: '1.5px solid #93c5fd',
-              borderRadius: 10,
-              padding: '10px 14px',
-              fontSize: 14,
-              fontWeight: 800,
-              textDecoration: 'none',
-              boxShadow: '0 4px 14px rgba(37, 99, 235, 0.45)',
-              whiteSpace: 'nowrap'
-            }}
-          >
-            <span>📋 Каталог ТО</span>
-            <span style={{ background: 'rgba(255,255,255,0.2)', padding: '2px 6px', borderRadius: 6, fontSize: 11 }}>67 марок</span>
-          </a>
           <button type="button" className="btn btn-primary" onClick={() => setCartOpen(true)}>
             {'Корзина' + (totalCount > 0 ? ' (' + totalCount + ')' : '')}
           </button>
@@ -827,22 +804,7 @@ function App() {
             </p>
             <div className="hero-actions">
               <a href="#catalog" className="btn btn-primary">Смотреть каталог</a>
-                <a
-                  href="/catalog/to"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    window.location.href = '/catalog/to';
-                  }}
-                  className="btn"
-                  style={{
-                    background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
-                    color: '#fff',
-                    border: '1px solid #60a5fa',
-                    fontWeight: 700
-                  }}
-                >
-                  📋 Подбор запчастей ТО
-                </a>
+                
               <button type="button" className="btn btn-secondary" onClick={() => setProfileOpen(true)}>
                 {clientSession ? 'Мой Гараж (' + clientSession.garage.length + ')' : 'Личный кабинет (скидки до 20%)'}
               </button>
@@ -1190,12 +1152,29 @@ function App() {
           )}
 
           <div className="cats">
+            <button
+              type="button"
+              onClick={() => setShowToCatalog((prev) => !prev)}
+              className={showToCatalog ? 'cat-btn active' : 'cat-btn'}
+              style={{
+                background: showToCatalog ? '#2563eb' : 'rgba(37, 99, 235, 0.16)',
+                borderColor: '#3b82f6',
+                color: '#fff',
+                fontWeight: 800,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between'
+              }}
+            >
+              <span>📋 Каталог ТО</span>
+              <span style={{ fontSize: 11, background: '#2563eb', padding: '2px 6px', borderRadius: 6 }}>Подбор</span>
+            </button>
             {CATEGORIES.map((c) => (
               <button
                 key={c}
                 type="button"
                 className={category === c ? 'cat-btn active' : 'cat-btn'}
-                onClick={() => setCategory(c)}
+                onClick={() => { setShowToCatalog(false); setCategory(c); }}
               >
                 {c}
               </button>
@@ -1216,7 +1195,74 @@ function App() {
             </div>
           ) : (
             <>
-              <div className="grid">
+              {showToCatalog && (
+              <div style={{ background: 'rgba(37, 99, 235, 0.1)', border: '1.5px solid #3b82f6', borderRadius: 14, padding: 18, marginBottom: 18 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
+                  <div>
+                    <h3 style={{ margin: 0, fontSize: 18, color: '#fff' }}>📋 Быстрый подбор запчастей для ТО</h3>
+                    <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 2 }}>Выберите марку авто и нужный расходник — сайт сразу проценит 7 складов</div>
+                  </div>
+                  <button type="button" className="btn" onClick={() => setShowToCatalog(false)} style={{ padding: '6px 12px', fontSize: 13 }}>✕ Закрыть ТО</button>
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
+                  {['LADA Vesta / Granta', 'Hyundai Solaris / Kia Rio', 'VW Polo / Skoda Rapid', 'Renault Logan / Duster', 'Toyota Camry / RAV4', 'Geely / Haval / Chery'].map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setToBrand(m)}
+                      style={{
+                        padding: '7px 12px',
+                        borderRadius: 8,
+                        border: toBrand === m ? '1.5px solid #60a5fa' : '1px solid rgba(255,255,255,0.15)',
+                        background: toBrand === m ? '#2563eb' : 'rgba(15, 23, 42, 0.6)',
+                        color: '#fff',
+                        fontSize: 13,
+                        fontWeight: 600,
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {m}
+                    </button>
+                  ))}
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 8 }}>
+                  {[
+                    'Фильтр масляный',
+                    'Фильтр воздушный',
+                    'Фильтр салонный',
+                    'Колодки тормозные передние',
+                    'Диски тормозные передние',
+                    'Свечи зажигания',
+                    'Комплект ремня ГРМ',
+                    'Термостат / Радиатор печки'
+                  ].map((part) => (
+                    <button
+                      key={part}
+                      type="button"
+                      onClick={() => {
+                        const qStr = part + ' ' + toBrand.split('/')[0].trim();
+                        setQuery(qStr);
+                        setShowToCatalog(false);
+                      }}
+                      style={{
+                        textAlign: 'left',
+                        padding: '10px 12px',
+                        borderRadius: 10,
+                        background: 'rgba(15, 23, 42, 0.8)',
+                        border: '1px solid rgba(255,255,255,0.12)',
+                        color: '#fff',
+                        fontSize: 13,
+                        fontWeight: 600,
+                        cursor: 'pointer'
+                      }}
+                    >
+                      🔍 {part}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div className="grid">
                 {visibleProducts.map((item) => {
                   const art = item.article ?? item.sku ?? '';
                   const brandClean = formatBrand(item.brand);

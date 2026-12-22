@@ -271,7 +271,8 @@ function pageLayout({ title, desc, canonical, jsonLd, bodyHtml }) {
     .join('\n  ');
   return '<!doctype html>\n<html lang="ru">\n<head>\n' +
     '  <meta charset="UTF-8" />\n' +
-    '  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n' +
+    '  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n' +
     '  <title>' + esc(title) + '</title>\n' +
     '  <meta name="description" content="' + esc(desc) + '" />\n' +
     '  <link rel="canonical" href="' + esc(canonical) + '" />\n' +
