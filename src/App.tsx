@@ -745,7 +745,7 @@ function App() {
             <span style={{ fontSize: 18 }}>🎄</span>
             <span>
               <strong>Новогодняя акция до 31 декабря:</strong> при заказе от 5 000 ₽ —{' '}
-              <span style={{ textDecoration: 'underline' }}>незамерзайка -30°C + щётки в подарок</span> или{' '}
+              <span style={{ textDecoration: 'underline' }}>незамерзайка -30°C в подарок</span> или{' '}
               <span style={{ textDecoration: 'underline' }}>бесплатная доставка по Уфе</span>!
             </span>
           </div>
