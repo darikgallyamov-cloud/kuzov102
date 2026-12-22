@@ -1,3 +1,4 @@
+import { SnowballBattle } from './components/SnowballBattle';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   supabase,
@@ -1502,6 +1503,7 @@ function App() {
           </div>
         </div>
       </footer>
+      <SnowballBattle />
 
       {activeModalProduct && (() => {
         const item = activeModalProduct;
