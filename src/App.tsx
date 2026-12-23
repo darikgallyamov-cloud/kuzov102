@@ -40,7 +40,7 @@ const STORE_INFO = {
   phoneDisplay: '+7 (917) 475-78-59',
   phoneHref: 'tel:+79174757859',
   maxUrl: 'https://max.ru/u/f9LHodD0cOKNoxzoMYCwqdHXhBvgJikoQIZnDhKwP1ilou01NO97Cr8UGNU',
-  whatsappUrl: 'https://wa.me/79174757859',
+  MAXUrl: 'https://wa.me/79174757859',
   telegramUrl: 'https://t.me/+79174757859',
   avito1Url: 'https://www.avito.ru/brands/kuzov102',
   avito2Url: 'https://www.avito.ru/brands/i119512347',
@@ -252,6 +252,7 @@ function App() {
   const [activeModalProduct, setActiveModalProduct] = useState<Product | null>(null);
   const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get('q') || '');
   const [category, setCategory] = useState('Все');
+  const [cookieAccepted, setCookieAccepted] = useState(() => localStorage.getItem('kuzov102_cookie_ok') === '1');
   const [showToCatalog, setShowToCatalog] = useState(false);
   const [toBrand, setToBrand] = useState('LADA Vesta / Granta');
   const [onlyInStock, setOnlyInStock] = useState(false);
@@ -691,7 +692,7 @@ function App() {
             <a href="#reviews">Отзывы</a>
             <a href={STORE_INFO.maxUrl} target="_blank" rel="noreferrer">MAX</a>
             <a href={STORE_INFO.telegramUrl} target="_blank" rel="noreferrer">Telegram</a>
-            <a href={STORE_INFO.whatsappUrl} target="_blank" rel="noreferrer">WhatsApp</a>
+            <a href={STORE_INFO.MAXUrl} target="_blank" rel="noreferrer">MAX</a>
             <a href={STORE_INFO.phoneHref}><strong>{STORE_INFO.phoneDisplay}</strong></a>
           </div>
         </div>
@@ -853,7 +854,7 @@ function App() {
             <select className="field" value={vinMessenger} onChange={(e) => setVinMessenger(e.target.value)}>
               <option value="MAX">Куда ответить: MAX</option>
               <option value="Telegram">Куда ответить: Telegram</option>
-              <option value="WhatsApp">Куда ответить: WhatsApp</option>
+              <option value="MAX">Куда ответить: MAX</option>
               <option value="Звонок">Куда ответить: Позвонить</option>
             </select>
             <label className="consent-row">
@@ -1579,7 +1580,7 @@ function App() {
               <div>
                 <a href={STORE_INFO.maxUrl} target="_blank" rel="noreferrer">MAX</a> ·{' '}
                 <a href={STORE_INFO.telegramUrl} target="_blank" rel="noreferrer">Telegram</a> ·{' '}
-                <a href={STORE_INFO.whatsappUrl} target="_blank" rel="noreferrer">WhatsApp</a>
+                <a href={STORE_INFO.MAXUrl} target="_blank" rel="noreferrer">MAX</a>
               </div>
               <div>Email: {STORE_INFO.email}</div>
             </div>
@@ -1589,8 +1590,7 @@ function App() {
               <div>{STORE_INFO.inn} · {STORE_INFO.ogrn}</div>
               <div style={{ marginTop: 4, display: 'flex', gap: 14, flexWrap: 'wrap' }}>
                 <button type="button" className="link-btn" onClick={() => setPolicyOpen(true)}>
-                  Политика конфиденциальности (152-ФЗ)
-                </button>
+                  Политика конфиденциальности (152-ФЗ)</button> <a href="/oferta/" style={{ color: "inherit", textDecoration: "underline", marginLeft: 8 }}>Публичная оферта</a>
                 <button type="button" className="link-btn" style={{ color: 'var(--muted)' }} onClick={() => setAdminOpen(true)}>
                   Админ-панель
                 </button>
@@ -1604,6 +1604,42 @@ function App() {
         </div>
       </footer>
       <SnowballBattle />
+      {!cookieAccepted && (
+        <div
+          style={{
+            position: 'fixed',
+            left: 14,
+            bottom: 86,
+            maxWidth: 360,
+            background: 'rgba(15, 23, 42, 0.96)',
+            border: '1px solid rgba(148, 163, 184, 0.35)',
+            borderRadius: 12,
+            padding: '12px 14px',
+            color: '#e2e8f0',
+            fontSize: 12,
+            lineHeight: 1.45,
+            zIndex: 60,
+            boxShadow: '0 10px 25px rgba(0,0,0,0.45)',
+          }}
+        >
+          <div style={{ marginBottom: 8 }}>
+            Мы используем файлы cookie и сервис <strong>Яндекс.Метрика</strong> для корректной работы корзины и анализа посещаемости. Продолжая работу с сайтом, вы соглашаетесь с{' '}
+            <a href="/privacy/" style={{ color: '#60a5fa', textDecoration: 'underline' }}>Политикой конфиденциальности (152-ФЗ)</a>.
+          </div>
+          <button
+            type="button"
+            className="btn btn-primary"
+            style={{ padding: '6px 14px', fontSize: 12 }}
+            onClick={() => {
+              localStorage.setItem('kuzov102_cookie_ok', '1');
+              setCookieAccepted(true);
+            }}
+          >
+            Понятно
+          </button>
+        </div>
+      )}
+
 
       {activeModalProduct && (() => {
         const item = activeModalProduct;
