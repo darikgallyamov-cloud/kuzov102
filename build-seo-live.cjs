@@ -271,8 +271,7 @@ function pageLayout({ title, desc, canonical, jsonLd, bodyHtml }) {
     .join('\n  ');
   return '<!doctype html>\n<html lang="ru">\n<head>\n' +
     '  <meta charset="UTF-8" />\n' +
-    '  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n' +
+    '  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n' +
     '  <title>' + esc(title) + '</title>\n' +
     '  <meta name="description" content="' + esc(desc) + '" />\n' +
     '  <link rel="canonical" href="' + esc(canonical) + '" />\n' +
@@ -570,6 +569,81 @@ async function main() {
     }
   }
 
+  const TARGET_CITIES = [
+    { slug: 'sterlitamak', name: 'Стерлитамак', prep: 'в Стерлитамаке', region: 'Республика Башкортостан', delivery: 'доставка из Уфы за 1 день (попутный рейс или СДЭК/ПЭК), оплата при получении' },
+    { slug: 'salavat', name: 'Салават', prep: 'в Салавате', region: 'Республика Башкортостан', delivery: 'доставка из Уфы за 1 день, оплата при получении в ПВЗ' },
+    { slug: 'neftekamsk', name: 'Нефтекамск', prep: 'в Нефтекамске', region: 'Республика Башкортостан', delivery: 'доставка из Уфы за 1–2 дня (СДЭК, Энергия, КИТ)' },
+    { slug: 'oktyabrskiy', name: 'Октябрьский', prep: 'в Октябрьском', region: 'Республика Башкортостан', delivery: 'доставка из Уфы за 1 день по трассе М5' },
+    { slug: 'beloretsk', name: 'Белорецк', prep: 'в Белорецке', region: 'Республика Башкортостан', delivery: 'доставка из Уфы за 1–2 дня (СДЭК, Луч)' },
+    { slug: 'tuymazy', name: 'Туймазы', prep: 'в Туймазах', region: 'Республика Башкортостан', delivery: 'доставка из Уфы за 1 день (СДЭК, Энергия)' },
+    { slug: 'ishimbay', name: 'Ишимбай', prep: 'в Ишимбае', region: 'Республика Башкортостан', delivery: 'доставка из Уфы за 1 день' },
+    { slug: 'kumertau', name: 'Кумертау', prep: 'в Кумертау', region: 'Республика Башкортостан', delivery: 'доставка из Уфы за 1–2 дня' },
+    { slug: 'sibay', name: 'Сибай', prep: 'в Сибае', region: 'Республика Башкортостан', delivery: 'доставка из Уфы за 2 дня (Луч, СДЭК, Энергия)' },
+    { slug: 'meleuz', name: 'Мелеуз', prep: 'в Мелеузе', region: 'Республика Башкортостан', delivery: 'доставка из Уфы за 1–2 дня' },
+    { slug: 'belebey', name: 'Белебей', prep: 'в Белебее', region: 'Республика Башкортостан', delivery: 'доставка из Уфы за 1–2 дня' },
+    { slug: 'kazan', name: 'Казань', prep: 'в Казани', region: 'Республика Татарстан', delivery: 'отправка из Уфы в жёсткой обрешётке ТК (СДЭК, ПЭК, Энергия) за 1–2 дня' },
+    { slug: 'naberezhnye-chelny', name: 'Набережные Челны', prep: 'в Набережных Челнах', region: 'Республика Татарстан', delivery: 'доставка из Уфы по М7 за 1 день' },
+    { slug: 'chelyabinsk', name: 'Челябинск', prep: 'в Челябинске', region: 'Челябинская область', delivery: 'отправка из Уфы за 1–2 дня по М5 в обрешётке' },
+    { slug: 'magnitogorsk', name: 'Магнитогорск', prep: 'в Магнитогорске', region: 'Челябинская область', delivery: 'доставка из Уфы за 1–2 дня (Луч, СДЭК, Энергия)' },
+    { slug: 'ekaterinburg', name: 'Екатеринбург', prep: 'в Екатеринбурге', region: 'Свердловская область', delivery: 'отправка из Уфы в жёсткой упаковке за 2 дня' },
+    { slug: 'orenburg', name: 'Оренбург', prep: 'в Оренбурге', region: 'Оренбургская область', delivery: 'доставка из Уфы за 1–2 дня (СДЭК, ПЭК, Энергия)' },
+    { slug: 'samara', name: 'Самара', prep: 'в Самаре', region: 'Самарская область', delivery: 'доставка из Уфы за 1–2 дня по М5' },
+    { slug: 'perm', name: 'Пермь', prep: 'в Перми', region: 'Пермский край', delivery: 'отправка из Уфы за 2 дня (СДЭК, ПЭК, КИТ)' },
+    { slug: 'izhevsk', name: 'Ижевск', prep: 'в Ижевске', region: 'Удмуртская Республика', delivery: 'отправка из Уфы за 1–2 дня' },
+    { slug: 'tyumen', name: 'Тюмень', prep: 'в Тюмени', region: 'Тюменская область', delivery: 'отправка из Уфы в обрешётке ТК за 2–3 дня' },
+    { slug: 'nizhniy-novgorod', name: 'Нижний Новгород', prep: 'в Нижнем Новгороде', region: 'Нижегородская область', delivery: 'доставка по России из Уфы за 2–3 дня' },
+    { slug: 'moskva', name: 'Москва', prep: 'в Москве', region: 'Московская область', delivery: 'отправка из Уфы в жёсткой обрешётке СДЭК / ПЭК за 3–4 дня' },
+    { slug: 'sankt-peterburg', name: 'Санкт-Петербург', prep: 'в Санкт-Петербурге', region: 'Ленинградская область', delivery: 'отправка по России из Уфы за 4–5 дней' },
+    { slug: 'krasnodar', name: 'Краснодар', prep: 'в Краснодаре', region: 'Краснодарский край', delivery: 'отправка по России из Уфы за 4–5 дней' },
+    { slug: 'novosibirsk', name: 'Новосибирск', prep: 'в Новосибирске', region: 'Новосибирская область', delivery: 'отправка из Уфы за 3–4 дня' }
+  ];
+
+  for (const city of TARGET_CITIES) {
+    const cityUrl = `${DOMAIN}/city/${city.slug}/`;
+    const cityTitle = `Купить кузовные запчасти, бамперы в цвет, фары и детали ТО ${city.prep} — КУЗОВ-102`;
+    const cityDesc = `Кузовные детали, бамперы в заводской цвет LADA и под покраску, оптика, радиаторы и расходники для ТО ${city.prep} (${city.region}). Более 7 342 позиций, подбор по VIN и коду краски, ${city.delivery}.`;
+    const cityBody = `
+      <div class="box">
+        <h1>Кузовные запчасти, бамперы в цвет и детали ТО ${city.prep}</h1>
+        <p><strong>Магазин автозапчастей «КУЗОВ-102»</strong> осуществляет подбор и отправку кузовных деталей, оптики, систем охлаждения и расходников планового ТО <strong>${city.prep}</strong> (${city.region}) со склада в Уфе (бул. Хадии Давлетшиной, 16).</p>
+        <p><strong>Условия доставки ${city.prep}:</strong> ${city.delivery}. Перед отправкой каждая деталь проверяется на целостность креплений и геометрию, а окрашенные бамперы и крылья LADA упаковываются в защитную плёнку и жёсткую обрешётку.</p>
+        <h2>Популярные категории с доставкой ${city.prep}</h2>
+        <div class="grid">
+          <a class="card" href="/catalog/bampery/"><strong>Бамперы в цвет и под покраску</strong><span>LADA Vesta, Granta, Priora, Solaris, Rio, Polo, Duster</span></a>
+          <a class="card" href="/catalog/fary/"><strong>Фары, фонари и ПТФ</strong><span>Оригинал и проверенные аналоги DEPO, TYC, Bosch</span></a>
+          <a class="card" href="/catalog/krylya/"><strong>Передние крылья и капоты</strong><span>В заводской эмали ВАЗ и грунтованные на иномарки</span></a>
+          <a class="card" href="/catalog/to/"><strong>Запчасти планового ТО</strong><span>Фильтры, колодки, диски, свечи, ремни ГРМ на 67 марок</span></a>
+        </div>
+        <p style="margin-top:16px;"><a class="btn" href="/">Перейти в каталог и проценить по VIN (7 342 позиции)</a></p>
+      </div>
+    `;
+    writeOut(path.join('city', city.slug, 'index.html'), pageLayout({
+      title: cityTitle,
+      desc: cityDesc,
+      canonical: cityUrl,
+      bodyHtml: cityBody,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'Service',
+        name: cityTitle,
+        provider: { '@type': 'AutoPartsStore', name: 'КУЗОВ-102', telephone: '+7-917-475-78-59' },
+        areaServed: city.name
+      }
+    }));
+    urls.push(cityUrl);
+  }
+
+  // Общая разводящая страница со всеми городами доставки
+  const allCitiesHtml = TARGET_CITIES.map((c) => `<a class="card" href="/city/${c.slug}/"><strong>${c.name}</strong><span>${c.region}</span></a>`).join('');
+  writeOut(path.join('city', 'index.html'), pageLayout({
+    title: 'Доставка кузовных запчастей и бамперов в цвет по Башкортостану и России — КУЗОВ-102',
+    desc: 'Отправка кузовных деталей, бамперов в цвет LADA, фар и запчастей ТО из Уфы по городам Башкортостана и всей России.',
+    canonical: `${DOMAIN}/city/`,
+    bodyHtml: `<div class="box"><h1>География доставки автозапчастей «КУЗОВ-102»</h1><p>Выберите ваш город для просмотра условий доставки кузовных деталей, оптики и запчастей ТО со склада в Уфе:</p><div class="grid">${allCitiesHtml}</div></div>`
+  }));
+  urls.push(`${DOMAIN}/city/`);
+
+  
   const sitemap = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -577,6 +651,7 @@ async function main() {
     '</urlset>',
   ].join('\n');
 
+  
   fs.writeFileSync(path.join(OUT_DIR, 'sitemap.xml'), sitemap, 'utf8');
   const ymlCatsXml = Array.from(ymlCats.entries()).map(([name, id]) => '      <category id="' + id + '">' + esc(name) + '</category>').join('\n');
   const ymlXml = [

@@ -1656,7 +1656,7 @@ function App() {
               <div>{STORE_INFO.inn} · {STORE_INFO.ogrn}</div>
               <div style={{ marginTop: 4, display: 'flex', gap: 14, flexWrap: 'wrap' }}>
                 <button type="button" className="link-btn" onClick={() => setPolicyOpen(true)}>
-                  Политика конфиденциальности (152-ФЗ)</button> <a href="/oferta/" style={{ color: "inherit", textDecoration: "underline", marginLeft: 8 }}>Публичная оферта</a>
+                  Политика конфиденциальности (152-ФЗ)</button> <a href="/oferta/" style={{ color: "inherit", textDecoration: "underline", marginLeft: 8 }}>Публичная оферта</a> · <a href="/city/" style={{ color: "inherit", textDecoration: "underline", marginLeft: 8 }}>Города доставки (РБ и РФ)</a>
                 <button type="button" className="link-btn" style={{ color: 'var(--muted)' }} onClick={() => setAdminOpen(true)}>
                   Админ-панель
                 </button>
