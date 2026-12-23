@@ -1,3 +1,4 @@
+import { LadaColorPicker, OneClickModal, MobileBottomBar, type OneClickItem } from './components/QuickConversionKit';
 import { SnowballBattle } from './components/SnowballBattle';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
@@ -252,6 +253,7 @@ function App() {
   const [activeModalProduct, setActiveModalProduct] = useState<Product | null>(null);
   const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get('q') || '');
   const [category, setCategory] = useState('Все');
+  const [oneClickItem, setOneClickItem] = useState<OneClickItem | null>(null);
   const [cookieAccepted, setCookieAccepted] = useState(() => localStorage.getItem('kuzov102_cookie_ok') === '1');
   const [showToCatalog, setShowToCatalog] = useState(false);
   const [toBrand, setToBrand] = useState('LADA Vesta / Granta');
@@ -1199,6 +1201,7 @@ function App() {
                             >
                               🛒 В корзину
                             </button>
+                            <button type="button" className="btn btn-secondary" style={{ padding: "6px 10px", fontSize: 12 }} onClick={() => setOneClickItem({ name: offer.name, article: offer.article, brand: offer.brand, price: offer.price, warehouse: offer.warehouse })}>⚡ В 1 клик</button>
                           </div>
                         );
 
@@ -1270,6 +1273,7 @@ function App() {
             </div>
           )}
 
+          <LadaColorPicker onSelectColor={(code) => { setCategory(code ? "Бамперы и облицовка" : "Все"); setQuery(code); }} />
           <div className="cats">
             <button type="button" onClick={() => setShowToCatalog((p) => !p)} className={showToCatalog ? "cat-btn active" : "cat-btn"} style={{ borderColor: "#3b82f6", background: showToCatalog ? "#2563eb" : "rgba(37, 99, 235, 0.22)", color: "#fff", fontWeight: 800 }}>📋 Каталог ТО</button>
             {CATEGORIES.map((c) => (
@@ -1670,6 +1674,14 @@ function App() {
         </div>
       </footer>
       <SnowballBattle />
+      <OneClickModal item={oneClickItem} onClose={() => setOneClickItem(null)} />
+      <MobileBottomBar
+        cartCount={totalCount}
+        onOpenSearch={() => document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' })}
+        onOpenTo={() => { setShowToCatalog(true); document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' }); }}
+        onOpenVin={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        onOpenCart={() => setCartOpen(true)}
+      />
       {!cookieAccepted && (
         <div
           style={{

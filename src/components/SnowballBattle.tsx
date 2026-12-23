@@ -105,7 +105,7 @@ export function SnowballBattle() {
           position: 'fixed',
           left: 0,
           right: 0,
-          bottom: 0,
+          bottom: typeof window !== "undefined" && window.innerWidth <= 768 ? 52 : 0,
           height: 82,
           pointerEvents: 'none',
           zIndex: 45,
