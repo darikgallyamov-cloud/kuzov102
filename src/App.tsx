@@ -230,6 +230,18 @@ export function getPartSlug(p: any): string {
   return tr + '-' + idPart;
 }
 
+function calcTezariusPrice(basePrice: number): number {
+  const p = Number(basePrice) || 0;
+  if (p <= 0) return 0;
+  let markup = 1.25;
+  if (p < 50) markup = 1.70;
+  else if (p <= 100) markup = 1.60;
+  else if (p <= 500) markup = 1.50;
+  else if (p <= 10000) markup = 1.40;
+  else if (p <= 30000) markup = 1.30;
+  return Math.round(p * markup);
+}
+
 function App() {
   const [products, setProducts] = useState<Product[]>([]);
   const [crosses, setCrosses] = useState<CrossItem[]>([]);
@@ -409,7 +421,8 @@ function App() {
       if (!res.ok) throw new Error('Сервер ответил: ' + res.status);
       const json = await res.json();
       if (!json.success) throw new Error(json.error || 'Ошибка проценки');
-      setApiOffers(Array.isArray(json.items) ? json.items : []);
+      const rawItems = Array.isArray(json.items) ? json.items : [];
+      setApiOffers(rawItems.map((it: SupplierOffer) => ({ ...it, price: calcTezariusPrice(it.price) })));
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError') return;
       setApiError(err instanceof Error ? err.message : 'Не удалось опросить склады');
@@ -1120,8 +1133,14 @@ function App() {
 
                   <div className="pricing-list">
                       {(() => {
-                        const directOffers = filteredApiOffers.filter((o) => !o.is_cross);
-                        const crossOffers = filteredApiOffers.filter((o) => o.is_cross);
+                        const normQ = apiQueriedCode.toUpperCase().replace(/[^A-Z0-9А-ЯЁ]/gi, '');
+                        const isDirectMatch = (o: SupplierOffer) => {
+                          if (o.is_cross) return false;
+                          const normA = String(o.article || '').toUpperCase().replace(/[^A-Z0-9А-ЯЁ]/gi, '');
+                          return !normQ || normA === normQ;
+                        };
+                        const directOffers = filteredApiOffers.filter(isDirectMatch);
+                        const crossOffers = filteredApiOffers.filter((o) => !isDirectMatch(o));
                         const visibleDirect = showAllDirect ? directOffers : directOffers.slice(0, 2);
                         const renderOfferRow = (offer: SupplierOffer, idx: number) => {
                           const isCheapest = offer.price === cheapestPrice && cheapestPrice > 0;
