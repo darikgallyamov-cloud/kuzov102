@@ -634,12 +634,12 @@ async function main() {
   }
 
   // Общая разводящая страница со всеми городами доставки
-  const allCitiesHtml = TARGET_CITIES.map((c) => `<a class="card" href="/city/${c.slug}/"><strong>${c.name}</strong><span>${c.region}</span></a>`).join('');
+  const allCitiesHtml = TARGET_CITIES.map((c) => `<a class="item" href="/city/${c.slug}/"><strong>${c.name}</strong><span class="meta">${c.region}</span></a>`).join('');
   writeOut(path.join('city', 'index.html'), pageLayout({
     title: 'Доставка кузовных запчастей и бамперов в цвет по Башкортостану и России — КУЗОВ-102',
     desc: 'Отправка кузовных деталей, бамперов в цвет LADA, фар и запчастей ТО из Уфы по городам Башкортостана и всей России.',
     canonical: `${DOMAIN}/city/`,
-    bodyHtml: `<div class="box"><h1>География доставки автозапчастей «КУЗОВ-102»</h1><p>Выберите ваш город для просмотра условий доставки кузовных деталей, оптики и запчастей ТО со склада в Уфе:</p><div class="grid">${allCitiesHtml}</div></div>`
+    bodyHtml: `<div class="card"><h1>География доставки автозапчастей «КУЗОВ-102»</h1><p>Выберите ваш город для просмотра условий доставки кузовных деталей, оптики и запчастей ТО со склада в Уфе:</p><div class="grid">${allCitiesHtml}</div></div>`
   }));
   urls.push(`${DOMAIN}/city/`);
 
