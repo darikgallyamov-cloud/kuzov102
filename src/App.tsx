@@ -452,10 +452,6 @@ function App() {
     return ['Все', ...Array.from(set)];
   }, [apiOffers]);
 
-  const cheapestPrice = useMemo(() => {
-    if (!apiOffers.length) return 0;
-    return Math.min(...apiOffers.map((o) => o.price));
-  }, [apiOffers]);
 
   const filteredApiOffers = useMemo(() => {
     return apiOffers.filter((o) => {
@@ -1142,60 +1138,130 @@ function App() {
                         };
                         const directOffers = filteredApiOffers.filter(isDirectMatch);
                         const crossOffers = filteredApiOffers.filter((o) => !isDirectMatch(o));
-                        const visibleDirect = showAllDirect ? directOffers : directOffers.slice(0, 2);
-                        const renderOfferRow = (offer: SupplierOffer, idx: number) => {
-                          const isCheapest = offer.price === cheapestPrice && cheapestPrice > 0;
-                          const isFastest = offer.quantity > 0 && (offer.warehouse.includes('в наличии') || offer.warehouse.includes('1 дн') || offer.warehouse.includes('1-2 ч'));
-                          return (
-                            <div key={offer.brand + '-' + offer.article + '-' + idx} className="pricing-row">
-                              <div>
-                                <div style={{ fontWeight: 700, fontSize: 14 }}>
-                                  {offer.brand}
-                                  {isCheapest && <span className="badge-cheapest">🔥 Самая низкая цена</span>}
-                                  {isFastest && <span className="badge-fastest">⚡ В наличии / Быстро</span>}
-                                </div>
-                                <div className="card-sku">{offer.article}</div>
-                                <span className={offer.is_cross ? 'badge-cross' : 'badge-direct'}>
-                                  {offer.is_cross ? 'Аналог / кросс' : 'Запрошенный артикул'}
-                                </span>
-                              </div>
-                              <div style={{ fontSize: 14 }}>{offer.name}</div>
-                              <div style={{ fontSize: 13, color: '#d1d5db' }}>
-                                <div>{offer.warehouse}</div>
-                                <div style={{ fontSize: 12, color: 'var(--ok)' }}>В наличии: {offer.quantity} шт.</div>
-                              </div>
-                              <div className="price">{offer.price.toLocaleString('ru-RU')} ₽</div>
-                              <button type="button" className="btn btn-primary" onClick={() => addSupplierOffer(offer)}>
-                                В корзину
-                              </button>
-                            </div>
-                          );
-                        };
+                        const visibleDirect = showAllDirect ? directOffers : directOffers.slice(0, 3);
+
+                        const cheapestOffer = [...filteredApiOffers].sort((a, b) => a.price - b.price)[0];
+                        const fastestOffer = [...filteredApiOffers].sort((a, b) => {
+                          const score = (w: string) => (w.includes('0 дн') || w.includes('в наличии') || w.includes('1-2 ч') ? 0 : w.includes('1 дн') ? 1 : 2);
+                          return score(a.warehouse) - score(b.warehouse) || a.price - b.price;
+                        })[0];
+
+                        const tableHeader = (
+                          <div
+                            style={{
+                              display: 'grid',
+                              gridTemplateColumns: '1.3fr 1fr 1fr 2fr 0.8fr 0.9fr auto',
+                              gap: 8,
+                              padding: '8px 12px',
+                              background: 'rgba(255,255,255,0.06)',
+                              borderRadius: 8,
+                              fontSize: 12,
+                              fontWeight: 700,
+                              color: '#94a3b8',
+                            }}
+                          >
+                            <div>Склад / Срок</div>
+                            <div>Производитель</div>
+                            <div>Номер</div>
+                            <div>Наименование</div>
+                            <div>Наличие</div>
+                            <div>Цена</div>
+                            <div>Заказ</div>
+                          </div>
+                        );
+
+                        const renderRow = (offer: SupplierOffer, idx: number) => (
+                          <div
+                            key={offer.brand + '-' + offer.article + '-' + offer.warehouse + '-' + idx}
+                            style={{
+                              display: 'grid',
+                              gridTemplateColumns: '1.3fr 1fr 1fr 2fr 0.8fr 0.9fr auto',
+                              gap: 8,
+                              alignItems: 'center',
+                              padding: '9px 12px',
+                              background: 'rgba(15, 23, 42, 0.72)',
+                              border: '1px solid rgba(255,255,255,0.08)',
+                              borderRadius: 8,
+                              fontSize: 13,
+                            }}
+                          >
+                            <div style={{ color: '#cbd5e1', fontSize: 12 }}>{offer.warehouse}</div>
+                            <div style={{ fontWeight: 700, color: '#fff' }}>{offer.brand}</div>
+                            <div className="card-sku" style={{ margin: 0 }}>{offer.article}</div>
+                            <div style={{ color: '#e2e8f0' }}>{offer.name}</div>
+                            <div style={{ color: 'var(--ok)', fontWeight: 600 }}>{offer.quantity} шт.</div>
+                            <div style={{ fontWeight: 800, fontSize: 15, color: '#fff' }}>{offer.price.toLocaleString('ru-RU')} ₽</div>
+                            <button
+                              type="button"
+                              className="btn btn-primary"
+                              style={{ padding: '6px 12px', fontSize: 12 }}
+                              onClick={() => addSupplierOffer(offer)}
+                            >
+                              🛒 В корзину
+                            </button>
+                          </div>
+                        );
+
                         return (
-                          <>
-                            {visibleDirect.length > 0 && (
-                              <div style={{ fontSize: 13, fontWeight: 800, color: '#93c5fd', padding: '4px 2px' }}>
-                                🎯 Запрошенный артикул (лучшие предложения по складам):
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, overflowX: 'auto' }}>
+                            {/* Две карточки сверху: Самый дешёвый и Самый быстрый, как на Автопитере */}
+                            {(cheapestOffer || fastestOffer) && (
+                              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 10, marginBottom: 4 }}>
+                                {cheapestOffer && (
+                                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', borderRadius: 10, background: 'rgba(34, 197, 94, 0.12)', border: '1px solid rgba(34, 197, 94, 0.4)' }}>
+                                    <div>
+                                      <div style={{ fontSize: 13, fontWeight: 800, color: '#4ade80' }}>🔥 Самый дешёвый — {cheapestOffer.price.toLocaleString('ru-RU')} ₽</div>
+                                      <div style={{ fontSize: 12, color: '#cbd5e1' }}>{cheapestOffer.brand} · {cheapestOffer.warehouse}</div>
+                                    </div>
+                                    <button type="button" className="btn btn-primary" style={{ padding: '7px 12px', fontSize: 12 }} onClick={() => addSupplierOffer(cheapestOffer)}>🛒</button>
+                                  </div>
+                                )}
+                                {fastestOffer && (
+                                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', borderRadius: 10, background: 'rgba(59, 130, 246, 0.14)', border: '1px solid rgba(59, 130, 246, 0.45)' }}>
+                                    <div>
+                                      <div style={{ fontSize: 13, fontWeight: 800, color: '#60a5fa' }}>⚡ Самый быстрый — {fastestOffer.price.toLocaleString('ru-RU')} ₽</div>
+                                      <div style={{ fontSize: 12, color: '#cbd5e1' }}>{fastestOffer.brand} · {fastestOffer.warehouse}</div>
+                                    </div>
+                                    <button type="button" className="btn btn-primary" style={{ padding: '7px 12px', fontSize: 12 }} onClick={() => addSupplierOffer(fastestOffer)}>🛒</button>
+                                  </div>
+                                )}
                               </div>
                             )}
-                            {visibleDirect.map((offer, idx) => renderOfferRow(offer, idx))}
-                            {!showAllDirect && directOffers.length > 2 && (
+
+                            {/* Блок 1: Запрошенный номер */}
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>
+                              <strong style={{ fontSize: 15, color: '#fff' }}>Запрошенный номер</strong>
+                              <span style={{ fontSize: 12, color: '#94a3b8' }}>{directOffers.length} предложений</span>
+                            </div>
+                            {visibleDirect.length > 0 && tableHeader}
+                            {visibleDirect.map((offer, idx) => renderRow(offer, idx))}
+                            {!showAllDirect && directOffers.length > 3 && (
                               <button
                                 type="button"
                                 className="btn btn-secondary"
-                                style={{ alignSelf: 'flex-start', padding: '7px 14px', fontSize: 13 }}
+                                style={{ alignSelf: 'flex-start', padding: '7px 14px', fontSize: 12 }}
                                 onClick={() => setShowAllDirect(true)}
                               >
-                                Показать ещё {directOffers.length - 2} предлож. по этому же артикулу
+                                Показать ещё {directOffers.length - 3} предлож. по запрошенному номеру
                               </button>
                             )}
-                            {crossOffers.length > 0 && (
-                              <div style={{ fontSize: 14, fontWeight: 800, color: '#fbbf24', padding: '12px 2px 4px', borderTop: '1px solid rgba(255,255,255,0.1)', marginTop: 4 }}>
-                                🔄 Аналоги ({crossOffers.length}):
+
+                            {/* Блок 2: Аналоги (заменители) для запрошенного номера */}
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 14, paddingTop: 10, borderTop: '1px solid rgba(255,255,255,0.12)' }}>
+                              <strong style={{ fontSize: 15, color: '#fbbf24' }}>Аналоги (заменители) для запрошенного номера</strong>
+                              <span style={{ fontSize: 12, color: '#94a3b8' }}>{crossOffers.length} предложений</span>
+                            </div>
+                            {crossOffers.length > 0 ? (
+                              <>
+                                {tableHeader}
+                                {crossOffers.slice(0, 40).map((offer, idx) => renderRow(offer, idx + 200))}
+                              </>
+                            ) : (
+                              <div style={{ fontSize: 13, color: '#94a3b8', padding: '6px 2px' }}>
+                                По данному артикулу найдены только прямые предложения ({directOffers.length} шт.). Для подбора кросс-замен укажите бренд или OEM-номер детали.
                               </div>
                             )}
-                            {crossOffers.slice(0, 35).map((offer, idx) => renderOfferRow(offer, idx + 100))}
-                          </>
+                          </div>
                         );
                       })()}
                     </div>
@@ -1228,7 +1294,7 @@ function App() {
             <div className="panel">Загрузка каталога из Supabase...</div>
           ) : filteredProducts.length === 0 ? (
             <div className="panel">
-              По текущему фильтру позиции не найдены. Попробуйте сбросить фильтр авто или оставьте заявку на подбор по VIN выше.
+              {apiOffers.length === 0 ? "По текущему фильтру позиции не найдены. Попробуйте сбросить фильтр авто или оставьте заявку на подбор по VIN выше." : ""}
             </div>
           ) : (
             <>
