@@ -64,14 +64,14 @@ export function SnowballBattle() {
     <>
       <style>{`
         @keyframes sbFlyLtr {
-          0% { left: 56px; bottom: 22px; transform: scale(0.9); }
-          50% { left: 50%; bottom: 64px; transform: scale(1.2); }
-          100% { left: calc(100% - 76px); bottom: 20px; transform: scale(1); }
+          0% { left: 42px; bottom: 20px; transform: scale(0.9); }
+          50% { left: 50%; bottom: 60px; transform: scale(1.2); }
+          100% { left: calc(100% - 62px); bottom: 20px; transform: scale(1); }
         }
         @keyframes sbFlyRtl {
-          0% { left: calc(100% - 76px); bottom: 22px; transform: scale(0.9); }
-          50% { left: 50%; bottom: 64px; transform: scale(1.2); }
-          100% { left: 56px; bottom: 20px; transform: scale(1); }
+          0% { left: calc(100% - 62px); bottom: 20px; transform: scale(0.9); }
+          50% { left: 50%; bottom: 60px; transform: scale(1.2); }
+          100% { left: 42px; bottom: 20px; transform: scale(1); }
         }
         @keyframes charIdle {
           0%, 100% { transform: translateY(0px); }
@@ -88,6 +88,16 @@ export function SnowballBattle() {
           25% { transform: scale(1.12) rotate(-8deg); }
           75% { transform: scale(1.12) rotate(8deg); }
         }
+        .sb-left { left: 12px; }
+        .sb-right { right: 34px; }
+        .sb-char { font-size: 32px; }
+        .sb-banner { font-size: 12px; padding: 4px 12px; bottom: 24px; }
+        @media (max-width: 640px) {
+          .sb-left { left: 4px !important; }
+          .sb-right { right: 26px !important; }
+          .sb-char { font-size: 24px !important; }
+          .sb-banner { font-size: 10px !important; padding: 3px 8px !important; bottom: 38px !important; max-width: 78vw; text-align: center; white-space: normal !important; }
+        }
       `}</style>
 
       <div
@@ -96,20 +106,19 @@ export function SnowballBattle() {
           left: 0,
           right: 0,
           bottom: 0,
-          height: 78,
+          height: 82,
           pointerEvents: 'none',
           zIndex: 45,
           overflow: 'hidden',
         }}
       >
-        {/* Сугроб */}
         <div
           style={{
             position: 'absolute',
             left: 0,
             right: 0,
             bottom: 0,
-            height: 10,
+            height: 8,
             background: superEffect
               ? 'linear-gradient(90deg, #38bdf8, #ffffff, #f97316, #38bdf8)'
               : 'linear-gradient(180deg, rgba(226,232,240,0.65) 0%, #ffffff 100%)',
@@ -117,14 +126,14 @@ export function SnowballBattle() {
           }}
         />
 
-        {/* Левый персонаж: Снеговик-механик */}
+        {/* Снеговик-механик */}
         <div
+          className="sb-left"
           onClick={() => launchShot('ltr')}
-          title="Кликни по Снеговику, чтобы бросить снежок! (3 попадания = Супер-удар)"
+          title="Кликни, чтобы бросить снежок! (3 попадания = Супер-удар)"
           style={{
             position: 'absolute',
-            left: 16,
-            bottom: 6,
+            bottom: 5,
             pointerEvents: 'auto',
             cursor: 'pointer',
             userSelect: 'none',
@@ -133,12 +142,12 @@ export function SnowballBattle() {
             alignItems: 'center',
           }}
         >
-          <div style={{ fontSize: 10, fontWeight: 800, color: '#fff', background: 'rgba(15,23,42,0.75)', padding: '1px 5px', borderRadius: 6, marginBottom: 2 }}>
-            {stunned === 'left' ? (superEffect === 'santa' ? '🧊 ЗАМОРОЖЕН!' : '💫 ОЙ!') : `⚡ ${leftHits}/3`}
+          <div style={{ fontSize: 9, fontWeight: 800, color: '#fff', background: 'rgba(15,23,42,0.8)', padding: '1px 4px', borderRadius: 5, marginBottom: 1 }}>
+            {stunned === 'left' ? (superEffect === 'santa' ? '🧊 ЛЁД!' : '💫 ОЙ!') : `⚡${leftHits}/3`}
           </div>
           <div
+            className="sb-char"
             style={{
-              fontSize: 34,
               lineHeight: 1,
               animation:
                 stunned === 'left'
@@ -148,20 +157,20 @@ export function SnowballBattle() {
                   : 'charIdle 1.8s ease-in-out infinite',
             }}
           >
-            {stunned === 'left' && superEffect === 'santa' ? '🧊⛄🧊' : '⛄'}
-            <span style={{ fontSize: 15, marginLeft: -5 }}>🔧</span>
+            {stunned === 'left' && superEffect === 'santa' ? '🧊⛄' : '⛄'}
+            <span style={{ fontSize: 13, marginLeft: -4 }}>🔧</span>
           </div>
         </div>
 
-        {/* Снаряд (обычный снежок или СУПЕР-УДАР) */}
+        {/* Снаряд */}
         {proj && (
           <div
             key={proj.id}
             style={{
               position: 'absolute',
-              fontSize: proj.superHit ? 28 : 16,
+              fontSize: proj.superHit ? 24 : 14,
               lineHeight: 1,
-              filter: proj.superHit ? 'drop-shadow(0 0 12px #38bdf8)' : 'drop-shadow(0 0 6px #fff)',
+              filter: proj.superHit ? 'drop-shadow(0 0 10px #38bdf8)' : 'drop-shadow(0 0 6px #fff)',
               animation: `${proj.dir === 'ltr' ? 'sbFlyLtr' : 'sbFlyRtl'} ${proj.superHit ? '1.05s' : '0.95s'} cubic-bezier(0.25, 0.8, 0.5, 1) forwards`,
             }}
           >
@@ -169,21 +178,19 @@ export function SnowballBattle() {
           </div>
         )}
 
-        {/* Баннер супер-удара по центру сугроба */}
+        {/* Баннер супер-удара */}
         {superEffect && (
           <div
+            className="sb-banner"
             style={{
               position: 'absolute',
               left: '50%',
-              bottom: 22,
               transform: 'translateX(-50%)',
               background: superEffect === 'snowman' ? 'linear-gradient(90deg, #2563eb, #38bdf8)' : 'linear-gradient(90deg, #dc2626, #f97316)',
               color: '#fff',
               fontWeight: 900,
-              fontSize: 12,
-              padding: '4px 12px',
               borderRadius: 999,
-              boxShadow: '0 4px 15px rgba(0,0,0,0.4)',
+              boxShadow: '0 4px 15px rgba(0,0,0,0.45)',
               whiteSpace: 'nowrap',
             }}
           >
@@ -191,14 +198,14 @@ export function SnowballBattle() {
           </div>
         )}
 
-        {/* Правый персонаж: Дед Мороз на авто */}
+        {/* Дед Мороз на авто */}
         <div
+          className="sb-right"
           onClick={() => launchShot('rtl')}
-          title="Кликни по Деду Морозу, чтобы бросить снежок! (3 попадания = Супер-удар)"
+          title="Кликни, чтобы бросить снежок! (3 попадания = Супер-удар)"
           style={{
             position: 'absolute',
-            right: 38,
-            bottom: 6,
+            bottom: 5,
             pointerEvents: 'auto',
             cursor: 'pointer',
             userSelect: 'none',
@@ -207,12 +214,12 @@ export function SnowballBattle() {
             alignItems: 'center',
           }}
         >
-          <div style={{ fontSize: 10, fontWeight: 800, color: '#fff', background: 'rgba(15,23,42,0.75)', padding: '1px 5px', borderRadius: 6, marginBottom: 2 }}>
-            {stunned === 'right' ? (superEffect === 'snowman' ? '💥 СБИТ!' : '💫 УХ!') : `⚡ ${rightHits}/3`}
+          <div style={{ fontSize: 9, fontWeight: 800, color: '#fff', background: 'rgba(15,23,42,0.8)', padding: '1px 4px', borderRadius: 5, marginBottom: 1 }}>
+            {stunned === 'right' ? (superEffect === 'snowman' ? '💥 СБИТ!' : '💫 УХ!') : `⚡${rightHits}/3`}
           </div>
           <div
+            className="sb-char"
             style={{
-              fontSize: 34,
               lineHeight: 1,
               animation:
                 stunned === 'right'
@@ -222,27 +229,26 @@ export function SnowballBattle() {
                   : 'charIdle 2.1s ease-in-out infinite',
             }}
           >
-            <span style={{ fontSize: 17, marginRight: -4 }}>🚗</span>
-            {stunned === 'right' && superEffect === 'snowman' ? '💫🎅💫' : '🎅'}
+            <span style={{ fontSize: 14, marginRight: -3 }}>🚗</span>
+            {stunned === 'right' && superEffect === 'snowman' ? '💫🎅' : '🎅'}
           </div>
         </div>
 
-        {/* Кнопка скрытия */}
         <button
           type="button"
           onClick={() => setHidden(true)}
           title="Скрыть игру"
           style={{
             position: 'absolute',
-            right: 8,
-            bottom: 14,
+            right: 4,
+            bottom: 12,
             pointerEvents: 'auto',
-            background: 'rgba(15, 23, 42, 0.78)',
+            background: 'rgba(15, 23, 42, 0.82)',
             color: '#cbd5e1',
             border: '1px solid rgba(255,255,255,0.2)',
-            borderRadius: 6,
-            fontSize: 11,
-            padding: '2px 6px',
+            borderRadius: 5,
+            fontSize: 10,
+            padding: '2px 5px',
             cursor: 'pointer',
           }}
         >

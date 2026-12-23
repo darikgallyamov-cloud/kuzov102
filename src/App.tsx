@@ -265,6 +265,7 @@ function App() {
   const [apiQueriedCode, setApiQueriedCode] = useState('');
   const [apiBrandFilter, setApiBrandFilter] = useState('Все');
   const [apiOnlyDirect, setApiOnlyDirect] = useState(false);
+  const [showAllDirect, setShowAllDirect] = useState(false);
 
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
@@ -1118,35 +1119,66 @@ function App() {
                   </div>
 
                   <div className="pricing-list">
-                    {filteredApiOffers.slice(0, 30).map((offer, idx) => {
-                      const isCheapest = offer.price === cheapestPrice && cheapestPrice > 0;
-                      const isFastest = offer.quantity > 0 && (offer.warehouse.includes('в наличии') || offer.warehouse.includes('1 дн') || offer.warehouse.includes('1-2 ч'));
-                      return (
-                      <div key={offer.brand + '-' + offer.article + '-' + idx} className="pricing-row">
-                        <div>
-                          <div style={{ fontWeight: 700, fontSize: 14 }}>
-                            {offer.brand}
-                            {isCheapest && <span className="badge-cheapest">🔥 Самая низкая цена</span>}
-                            {isFastest && <span className="badge-fastest">⚡ В наличии / Быстро</span>}
-                          </div>
-                          <div className="card-sku">{offer.article}</div>
-                          <span className={offer.is_cross ? 'badge-cross' : 'badge-direct'}>
-                            {offer.is_cross ? 'Аналог / кросс' : 'Прямой артикул'}
-                          </span>
-                        </div>
-                        <div style={{ fontSize: 14 }}>{offer.name}</div>
-                        <div style={{ fontSize: 13, color: '#d1d5db' }}>
-                          <div>{offer.warehouse}</div>
-                          <div style={{ fontSize: 12, color: 'var(--ok)' }}>В наличии: {offer.quantity} шт.</div>
-                        </div>
-                        <div className="price">{offer.price.toLocaleString('ru-RU')} ₽</div>
-                        <button type="button" className="btn btn-primary" onClick={() => addSupplierOffer(offer)}>
-                          В корзину
-                        </button>
-                      </div>
-                    );
-                  })}
-                  </div>
+                      {(() => {
+                        const directOffers = filteredApiOffers.filter((o) => !o.is_cross);
+                        const crossOffers = filteredApiOffers.filter((o) => o.is_cross);
+                        const visibleDirect = showAllDirect ? directOffers : directOffers.slice(0, 2);
+                        const renderOfferRow = (offer: SupplierOffer, idx: number) => {
+                          const isCheapest = offer.price === cheapestPrice && cheapestPrice > 0;
+                          const isFastest = offer.quantity > 0 && (offer.warehouse.includes('в наличии') || offer.warehouse.includes('1 дн') || offer.warehouse.includes('1-2 ч'));
+                          return (
+                            <div key={offer.brand + '-' + offer.article + '-' + idx} className="pricing-row">
+                              <div>
+                                <div style={{ fontWeight: 700, fontSize: 14 }}>
+                                  {offer.brand}
+                                  {isCheapest && <span className="badge-cheapest">🔥 Самая низкая цена</span>}
+                                  {isFastest && <span className="badge-fastest">⚡ В наличии / Быстро</span>}
+                                </div>
+                                <div className="card-sku">{offer.article}</div>
+                                <span className={offer.is_cross ? 'badge-cross' : 'badge-direct'}>
+                                  {offer.is_cross ? 'Аналог / кросс' : 'Запрошенный артикул'}
+                                </span>
+                              </div>
+                              <div style={{ fontSize: 14 }}>{offer.name}</div>
+                              <div style={{ fontSize: 13, color: '#d1d5db' }}>
+                                <div>{offer.warehouse}</div>
+                                <div style={{ fontSize: 12, color: 'var(--ok)' }}>В наличии: {offer.quantity} шт.</div>
+                              </div>
+                              <div className="price">{offer.price.toLocaleString('ru-RU')} ₽</div>
+                              <button type="button" className="btn btn-primary" onClick={() => addSupplierOffer(offer)}>
+                                В корзину
+                              </button>
+                            </div>
+                          );
+                        };
+                        return (
+                          <>
+                            {visibleDirect.length > 0 && (
+                              <div style={{ fontSize: 13, fontWeight: 800, color: '#93c5fd', padding: '4px 2px' }}>
+                                🎯 Запрошенный артикул (лучшие предложения по складам):
+                              </div>
+                            )}
+                            {visibleDirect.map((offer, idx) => renderOfferRow(offer, idx))}
+                            {!showAllDirect && directOffers.length > 2 && (
+                              <button
+                                type="button"
+                                className="btn btn-secondary"
+                                style={{ alignSelf: 'flex-start', padding: '7px 14px', fontSize: 13 }}
+                                onClick={() => setShowAllDirect(true)}
+                              >
+                                Показать ещё {directOffers.length - 2} предлож. по этому же артикулу
+                              </button>
+                            )}
+                            {crossOffers.length > 0 && (
+                              <div style={{ fontSize: 14, fontWeight: 800, color: '#fbbf24', padding: '12px 2px 4px', borderTop: '1px solid rgba(255,255,255,0.1)', marginTop: 4 }}>
+                                🔄 Аналоги ({crossOffers.length}):
+                              </div>
+                            )}
+                            {crossOffers.slice(0, 35).map((offer, idx) => renderOfferRow(offer, idx + 100))}
+                          </>
+                        );
+                      })()}
+                    </div>
                 </>
               )}
             </div>
@@ -1225,18 +1257,74 @@ function App() {
                       key={part}
                       type="button"
                       onClick={() => {
-                        const brandMap: Record<string, string> = {
-                          'LADA Vesta / Granta': 'ВАЗ',
-                          'Hyundai Solaris / Kia Rio': 'Solaris',
-                          'VW Polo / Skoda Rapid': 'Polo',
-                          'Renault Logan / Duster': 'Logan',
-                          'Toyota Camry / RAV4': 'Camry',
-                          'Geely / Haval / Chery': 'Chery'
+                        const toArticles: Record<string, Record<string, string>> = {
+                          'LADA Vesta / Granta': {
+                            'Фильтр масляный': '2108-1012005',
+                            'Фильтр воздушный': '2112-1109080',
+                            'Фильтр салонный': '8450006844',
+                            'Колодки тормозные передние': '2190-3501080',
+                            'Диски тормозные передние': '2112-3501070',
+                            'Свечи зажигания': 'AU17DVRM',
+                            'Комплект ремня ГРМ': '21126-1006040',
+                            'Термостат / Радиатор печки': '2190-1306010'
+                          },
+                          'Hyundai Solaris / Kia Rio': {
+                            'Фильтр масляный': '26300-35505',
+                            'Фильтр воздушный': '28113-1R100',
+                            'Фильтр салонный': '97133-4L000',
+                            'Колодки тормозные передние': '58101-4LA00',
+                            'Диски тормозные передние': '51712-4L000',
+                            'Свечи зажигания': '18855-10060',
+                            'Комплект ремня ГРМ': '24312-2B620',
+                            'Термостат / Радиатор печки': '25500-2B000'
+                          },
+                          'VW Polo / Skoda Rapid': {
+                            'Фильтр масляный': '03C115561H',
+                            'Фильтр воздушный': '036129620J',
+                            'Фильтр салонный': '6R0819653',
+                            'Колодки тормозные передние': '6RU698151A',
+                            'Диски тормозные передние': '6R0615301',
+                            'Свечи зажигания': '101905601F',
+                            'Комплект ремня ГРМ': '04E198119A',
+                            'Термостат / Радиатор печки': '03C121110P'
+                          },
+                          'Renault Logan / Duster': {
+                            'Фильтр масляный': '7700274177',
+                            'Фильтр воздушный': '8200431051',
+                            'Фильтр салонный': '272773016R',
+                            'Колодки тормозные передние': '410608481R',
+                            'Диски тормозные передние': '402063149R',
+                            'Свечи зажигания': '7700500155',
+                            'Комплект ремня ГРМ': '130C17529R',
+                            'Термостат / Радиатор печки': '8200772985'
+                          },
+                          'Toyota Camry / RAV4': {
+                            'Фильтр масляный': '90915-YZZD2',
+                            'Фильтр воздушный': '17801-28030',
+                            'Фильтр салонный': '87139-YZZ08',
+                            'Колодки тормозные передние': '04465-33471',
+                            'Диски тормозные передние': '43512-33130',
+                            'Свечи зажигания': '90919-01247',
+                            'Комплект ремня ГРМ': '13568-29025',
+                            'Термостат / Радиатор печки': '90916-03129'
+                          },
+                          'Geely / Haval / Chery': {
+                            'Фильтр масляный': '480-1012010',
+                            'Фильтр воздушный': 'T11-1109111',
+                            'Фильтр салонный': 'T11-8107910',
+                            'Колодки тормозные передние': 'T11-3501080',
+                            'Диски тормозные передние': 'T11-3501075',
+                            'Свечи зажигания': 'A11-3707110CA',
+                            'Комплект ремня ГРМ': '481H-1007073',
+                            'Термостат / Радиатор печки': '481H-1306020'
+                          }
                         };
-                        const qStr = part + ' ' + (brandMap[toBrand] || '');
+                        const artCode = (toArticles[toBrand] && toArticles[toBrand][part]) || part;
                         setCategory('Все');
                         setOnlyInStock(false);
-                        setQuery(qStr.trim());
+                        setShowAllDirect(false);
+                        setQuery(artCode);
+                        runSupplierSearch(artCode);
                         setShowToCatalog(false);
                       }}
                       style={{
