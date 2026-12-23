@@ -1154,23 +1154,6 @@ function App() {
 
           <div className="cats">
             <button type="button" onClick={() => setShowToCatalog((p) => !p)} className={showToCatalog ? "cat-btn active" : "cat-btn"} style={{ borderColor: "#3b82f6", background: showToCatalog ? "#2563eb" : "rgba(37, 99, 235, 0.22)", color: "#fff", fontWeight: 800 }}>📋 Каталог ТО</button>
-            <button
-              type="button"
-              onClick={() => setShowToCatalog((prev) => !prev)}
-              className={showToCatalog ? 'cat-btn active' : 'cat-btn'}
-              style={{
-                background: showToCatalog ? '#2563eb' : 'rgba(37, 99, 235, 0.16)',
-                borderColor: '#3b82f6',
-                color: '#fff',
-                fontWeight: 800,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between'
-              }}
-            >
-              <span>📋 Каталог ТО</span>
-              <span style={{ fontSize: 11, background: '#2563eb', padding: '2px 6px', borderRadius: 6 }}>Подбор</span>
-            </button>
             {CATEGORIES.map((c) => (
               <button
                 key={c}
@@ -1242,8 +1225,18 @@ function App() {
                       key={part}
                       type="button"
                       onClick={() => {
-                        const qStr = part + ' ' + toBrand.split('/')[0].trim();
-                        setQuery(qStr);
+                        const brandMap: Record<string, string> = {
+                          'LADA Vesta / Granta': 'ВАЗ',
+                          'Hyundai Solaris / Kia Rio': 'Solaris',
+                          'VW Polo / Skoda Rapid': 'Polo',
+                          'Renault Logan / Duster': 'Logan',
+                          'Toyota Camry / RAV4': 'Camry',
+                          'Geely / Haval / Chery': 'Chery'
+                        };
+                        const qStr = part + ' ' + (brandMap[toBrand] || '');
+                        setCategory('Все');
+                        setOnlyInStock(false);
+                        setQuery(qStr.trim());
                         setShowToCatalog(false);
                       }}
                       style={{
