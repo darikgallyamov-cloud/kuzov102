@@ -1,3 +1,5 @@
+import { Models200Catalog } from './components/Models200Catalog';
+import { SmartCartExtras } from './components/SmartCartExtras';
 import { SuperStoreModules } from './components/SuperStoreModules';
 import { LadaColorPicker, OneClickModal, MobileBottomBar, type OneClickItem } from './components/QuickConversionKit';
 import { SnowballBattle } from './components/SnowballBattle';
@@ -730,6 +732,42 @@ function App() {
               {apiLoading ? 'Поиск...' : 'Найти'}
             </button>
           </form>
+            {query.trim().length >= 3 && apiOffers.length === 0 && (
+              <div style={{ background: '#141820', border: '1px solid rgba(59, 130, 246, 0.35)', borderRadius: 12, padding: 8, marginTop: 6, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <div style={{ fontSize: 11, color: '#94a3b8', padding: '2px 6px' }}>💡 Быстрые совпадения из каталога (нажмите, чтобы открыть или проценить склады):</div>
+                {products
+                  .filter((p) => String(p.name || '').toLowerCase().includes(query.trim().toLowerCase()) || String(p.article || '').toLowerCase().includes(query.trim().toLowerCase()))
+                  .slice(0, 4)
+                  .map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => {
+                        const code = p.article || p.clean_article || p.name;
+                        setQuery(code);
+                        if (p.article || p.clean_article) runSupplierSearch(code);
+                      }}
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: 8,
+                        background: 'rgba(255,255,255,0.04)',
+                        border: 'none',
+                        borderRadius: 8,
+                        padding: '7px 10px',
+                        color: '#fff',
+                        fontSize: 13,
+                        textAlign: 'left',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <span>{p.name}</span>
+                      <strong style={{ color: '#4ade80', whiteSpace: 'nowrap' }}>{Number(p.price || 0).toLocaleString('ru-RU')} ₽</strong>
+                    </button>
+                  ))}
+              </div>
+            )}
           <button type="button" className="btn btn-primary" onClick={() => setCartOpen(true)}>
             {'Корзина' + (totalCount > 0 ? ' (' + totalCount + ')' : '')}
           </button>
@@ -1617,6 +1655,7 @@ function App() {
         </section>
       </main>
 
+      <Models200Catalog onSearchArticle={(art) => { setCategory("Все"); setOnlyInStock(false); setQuery(art); runSupplierSearch(art); document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" }); }} />
       <SuperStoreModules />
       <footer className="footer">
         <div
@@ -1913,7 +1952,20 @@ function App() {
                       </div>
                     )}
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 16, fontWeight: 700, marginBottom: 12 }}>
+                    <SmartCartExtras
+                        totalPrice={totalAmount}
+                        onAddAddon={(addon) =>
+                          addItem({
+                            id: addon.id,
+                            article: addon.article,
+                            clean_article: addon.article,
+                            brand: addon.brand,
+                            name: addon.name,
+                            price: addon.price,
+                          })
+                        }
+                      />
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 16, fontWeight: 700, marginBottom: 12 }}>
                       <span>Итого к оплате:</span>
                       <span>{totalAmount.toLocaleString('ru-RU')} ₽</span>
                     </div>
