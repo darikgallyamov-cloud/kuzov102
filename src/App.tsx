@@ -1719,7 +1719,7 @@ function App() {
       <MobileBottomBar
         cartCount={totalCount}
         onOpenSearch={() => document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' })}
-        onOpenTo={() => { setShowToCatalog(true); document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' }); }}
+        onOpenTo={() => { setShowToCatalog(true); const el=document.getElementById('oem-catalog')?document.getElementById('oem-catalog'):document.getElementById('catalog'); if(el) el.scrollIntoView({behavior:'smooth'}); }}
         onOpenVin={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
         onOpenCart={() => setCartOpen(true)}
       />
