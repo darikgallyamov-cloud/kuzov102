@@ -189,6 +189,7 @@ export function SnowballBattle() {
               {h.label}
             </button>
           ))}
+          <button type="button" onClick={() => setHidden(true)} title="Скрыть игру" style={{ background: "rgba(239,68,68,0.25)", color: "#fca5a5", border: "none", borderRadius: 999, padding: "1px 6px", fontSize: 10, fontWeight: 800, cursor: "pointer", marginLeft: 2 }}>✕</button>
         </div>
 
         {/* Новогодний домик-крепость по центру */}
@@ -324,7 +325,7 @@ export function SnowballBattle() {
           >
             {stunned === 'right' && superEffect === 'snowman' ? '💫🎅' : '🎅'}
           </div>
-        <button type="button" onClick={() => setHidden(true)} title="Скрыть игру" style={{ position: "absolute", right: 4, top: 4, pointerEvents: "auto", background: "rgba(15, 23, 42, 0.78)", color: "#cbd5e1", border: "1px solid rgba(255,255,255,0.2)", borderRadius: 4, fontSize: 10, padding: "1px 5px", cursor: "pointer" }}>✕</button>
+        
         </div>
       </div>
     </>
