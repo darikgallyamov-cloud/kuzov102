@@ -1,3 +1,4 @@
+import { FestiveToyEasterEgg } from './components/FestiveToyEasterEgg';
 import { Models200Catalog } from './components/Models200Catalog';
 import { SmartCartExtras } from './components/SmartCartExtras';
 import { SuperStoreModules } from './components/SuperStoreModules';
@@ -1714,6 +1715,7 @@ function App() {
           </div>
         </div>
       </footer>
+      <FestiveToyEasterEgg />
       <SnowballBattle />
       <OneClickModal item={oneClickItem} onClose={() => setOneClickItem(null)} />
       <MobileBottomBar
