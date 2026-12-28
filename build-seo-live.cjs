@@ -651,22 +651,7 @@ async function main() {
         '</div></div>'
       : '';
 
-    const productLd = {
-      '@context': 'https://schema.org',
-      '@type': 'Product',
-      name: p.name,
-      sku: art || undefined,
-      brand: brand ? { '@type': 'Brand', name: brand } : undefined,
-      category: p.category || undefined,
-      image: isGoodImg ? imgUrl : undefined,
-      offers: {
-        '@type': 'Offer',
-        priceCurrency: 'RUB',
-        price: price,
-        availability: p.in_stock === false ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
-        url: fullUrl,
-      },
-    };
+    const productLd={"@context":"https://schema.org","@type":"Product",name:p.name,description:(p.description&&String(p.description).trim())||(p.name+" - купить в магазине КУЗОВ-102 (Уфа) с проверкой по VIN."),sku:art||undefined,brand:brand?{"@type":"Brand",name:brand}:undefined,image:isGoodImg?imgUrl:undefined,offers:{"@type":"Offer",priceCurrency:"RUB",price:price,availability:p.in_stock===false?"https://schema.org":"https://schema.org",url:fullUrl,hasMerchantReturnPolicy:{"@type":"MerchantReturnPolicy",applicableCountry:"RU",returnPolicyCategory:"https://schema.org",merchantReturnDays:14,returnMethod:"https://schema.org",returnFees:"https://schema.org"},shippingDetails:{"@type":"OfferShippingDetails",shippingRate:{"@type":"MonetaryAmount",value:350,currency:"RUB"},shippingDestination:{"@type":"DefinedRegion",addressCountry:"RU"},deliveryTime:{"@type":"ShippingDeliveryTime",handlingTime:{"@type":"QuantitativeValue",minValue:0,maxValue:1,unitCode:"DAY"},transitTime:{"@type":"QuantitativeValue",minValue:1,maxValue:5,unitCode:"DAY"}}}}};
 
     const crumbsHtml = crumbs.slice(0, -1).map((c) => '<a href="' + c.url + '">' + esc(c.name) + '</a>').join(' → ') + ' → ' + esc(p.name);
     const catalogLink = '/?q=' + encodeURIComponent(art || p.name) + '#catalog';
