@@ -423,13 +423,104 @@ function App() {
     setApiError('');
     setApiQueriedCode(rawCode.trim());
     setApiBrandFilter('Все');
+    setApiOnlyDirect(false);
+
     try {
-      const res = await fetch(API_SEARCH_URL + '?code=' + encodeURIComponent(clean), { signal });
-      if (!res.ok) throw new Error('Сервер ответил: ' + res.status);
-      const json = await res.json();
-      if (!json.success) throw new Error(json.error || 'Ошибка проценки');
-      const rawItems = Array.isArray(json.items) ? json.items : [];
-      setApiOffers(rawItems.map((it: SupplierOffer) => ({ ...it, price: calcTezariusPrice(it.price) })));
+      const fetchOffers = async (codeParam: string, extraQuery = ''): Promise<SupplierOffer[]> => {
+        const res = await fetch(API_SEARCH_URL + '?code=' + encodeURIComponent(codeParam) + extraQuery, { signal });
+        if (!res.ok) return [];
+        const json = await res.json();
+        if (!json.success || !Array.isArray(json.items)) return [];
+        return json.items.map((it: SupplierOffer) => ({ ...it, price: calcTezariusPrice(it.price) }));
+      };
+
+      // 1. Основной запрос по введённому артикулу
+      const directItems = await fetchOffers(clean, '&cross=1&analogs=1');
+      const allOffers: SupplierOffer[] = [...directItems];
+
+      // 2. Если сервер уже отдал кроссы — отлично; если кроссов < 3, запускаем каскадный поиск кроссов как в Тезариусе
+      const existingCross = directItems.filter((x) => x.is_cross);
+      if (existingCross.length < 3) {
+        const candidateCodes = new Set<string>();
+
+        // А) Базовый артикул ВАЗ без кода краски на конце (например 21902803015240 -> 21902803015)
+        const baseLada = clean.replace(/^(21\d{2}|8450|1118|2170|2190|2192|2194)(\d{7})(\d{2,3})$/, '$1$2');
+        if (baseLada !== clean) candidateCodes.add(baseLada);
+
+        // Б) Извлекаем OEM и кросс-артикулы из наименований найденных позиций (как в Тезариусе: 1369704, TR55, T20TT и т.д.)
+        const stopWords = new Set(['FINWHALE', 'BOSCH', 'DENSO', 'NGK', 'SAT', 'TYG', 'DEPO', 'LUZAR', 'MANN', 'CTR', 'FOCUS', 'MAZDA', 'LADA', 'VESTA', 'GRANTA', 'SOLARIS', 'POLO', 'LOGAN', 'DUSTER', 'CAMRY', 'TOYOTA', 'HYUNDAI', 'RENAULT', 'SKODA', 'NISSAN', 'FORD', 'CHEVROLET', 'OPEL', 'GEELY', 'HAVAL', 'CHERY', clean.toUpperCase()]);
+        for (const item of directItems.slice(0, 6)) {
+          const matches = String(item.name || '').toUpperCase().match(/\b[A-Z0-9]{4,14}\b/g) || [];
+          for (const token of matches) {
+            if (stopWords.has(token)) continue;
+            if (/^\d{4}$/.test(token) && Number(token) >= 1995 && Number(token) <= 2028) continue; // пропускаем годы выпуска
+            if (!/\d/.test(token)) continue; // артикул обязан содержать хотя бы одну цифру
+            candidateCodes.add(token);
+            if (candidateCodes.size >= 4) break;
+          }
+          if (candidateCodes.size >= 4) break;
+        }
+
+        // Определяем ключевое слово типа детали (свеча, бампер, фара, фильтр, радиатор, колодки), чтобы отсеять случайный шум
+        const firstLow = String(directItems[0]?.name || '').toLowerCase();
+        const partTypes = ['свеч', 'бампер', 'фар', 'фонар', 'крыл', 'капот', 'радиатор', 'фильтр', 'колодк', 'диск', 'амортизатор', 'рычаг', 'ремень', 'термостат'];
+        const detectedType = partTypes.find((pt) => firstLow.includes(pt)) || '';
+
+        // Запрашиваем найденные кросс-коды параллельно
+        const crossResults = await Promise.all(
+          Array.from(candidateCodes).map((c) => fetchOffers(c))
+        );
+
+        const seenOfferKeys = new Set(allOffers.map((o) => [o.article,o.brand,o.warehouse,o.price].join("_")));
+        for (const list of crossResults) {
+          for (const offer of list) {
+            if (detectedType && !String(offer.name || '').toLowerCase().includes(detectedType)) continue;
+            const key = [offer.article,offer.brand,offer.warehouse,offer.price].join("_");
+            if (!seenOfferKeys.has(key)) {
+              seenOfferKeys.add(key);
+              allOffers.push({ ...offer, is_cross: true });
+            }
+          }
+        }
+      }
+
+      // 3. Дополняем заменителями из локальной базы 7 342 позиций, если аналогов всё ещё меньше 2
+      if (allOffers.filter((x) => x.is_cross).length < 2) {
+        const matchedProd = products.find((p) => {
+          const a = String(p.article || p.clean_article || '').replace(/[\s-]+/g, '').toLowerCase();
+          return a && a === clean.toLowerCase();
+        });
+        if (matchedProd) {
+          const words = String(matchedProd.name || '')
+            .toLowerCase()
+            .replace(/[^a-zа-яё0-9\s]/gi, ' ')
+            .split(/\s+/)
+            .filter((w) => w.length >= 4 && !['цвет', 'левый', 'правый', 'передний', 'задний', 'новый', 'всборе'].includes(w));
+          if (words.length >= 2) {
+            const localAnalogs: SupplierOffer[] = products
+              .filter((p) => {
+                if (p.id === matchedProd.id) return false;
+                if (matchedProd.category && p.category !== matchedProd.category) return false;
+                const low = String(p.name || '').toLowerCase();
+                return words.slice(0, 3).every((w) => low.includes(w));
+              })
+              .slice(0, 12)
+              .map((p) => ({
+                article: p.article || p.clean_article || 'К102',
+                brand: p.brand || 'КУЗОВ-102 (Уфа)',
+                name: p.name,
+                price: Number(p.price) || 0,
+                quantity: 1,
+                delivery_days: 0,
+                warehouse: 'Склад КУЗОВ-102 (Уфа)',
+                is_cross: true,
+              }));
+            allOffers.push(...localAnalogs);
+          }
+        }
+      }
+
+      setApiOffers(allOffers);
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError') return;
       setApiError(err instanceof Error ? err.message : 'Не удалось опросить склады');
