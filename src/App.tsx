@@ -443,6 +443,28 @@ function App() {
       if (existingCross.length < 3) {
         const candidateCodes = new Set<string>();
 
+        // А0) Запрашиваем сервер с указанием первого найденного бренда (Тезариус отдаёт кроссы по паре code + brand!)
+        const firstBrand = String(directItems[0]?.brand || '').trim();
+        if (firstBrand) {
+          const brandQueries = [
+            '&brand=' + encodeURIComponent(firstBrand) + '&cross=1',
+            '&brand=' + encodeURIComponent(firstBrand) + '&analogs=1',
+            '&producer=' + encodeURIComponent(firstBrand) + '&cross=1',
+          ];
+          const bRes = await Promise.all(brandQueries.map((q) => fetchOffers(clean, q)));
+          const seenB = new Set(allOffers.map((o) => [o.article, o.brand, o.warehouse, o.price].join('_')));
+          for (const list of bRes) {
+            for (const offer of list) {
+              const key = [offer.article, offer.brand, offer.warehouse, offer.price].join('_');
+              if (!seenB.has(key)) {
+                seenB.add(key);
+                const isDiffCode = String(offer.article || '').replace(/[\s-]+/g, '').toLowerCase() !== clean.toLowerCase();
+                allOffers.push({ ...offer, is_cross: Boolean(offer.is_cross || isDiffCode) });
+              }
+            }
+          }
+        }
+
         // А) Базовый артикул ВАЗ без кода краски на конце (например 21902803015240 -> 21902803015)
         const baseLada = clean.replace(/^(21\d{2}|8450|1118|2170|2190|2192|2194)(\d{7})(\d{2,3})$/, '$1$2');
         if (baseLada !== clean) candidateCodes.add(baseLada);
