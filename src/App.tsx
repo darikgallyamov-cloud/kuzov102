@@ -805,6 +805,7 @@ function App() {
             </button>
             <a href="#delivery">Доставка и оплата</a>
             <a href="#reviews">Отзывы</a>
+            <a href="/articles/" style={{ color: "#fbbf24", textDecoration: "none", fontWeight: 700 }}>Статьи</a>
             <a href={STORE_INFO.maxUrl} target="_blank" rel="noreferrer">MAX</a>
             <a href={STORE_INFO.telegramUrl} target="_blank" rel="noreferrer">Telegram</a>
             <a href={STORE_INFO.MAXUrl} target="_blank" rel="noreferrer">MAX</a>
@@ -1816,6 +1817,7 @@ function App() {
               <div style={{ marginTop: 4, display: 'flex', gap: 14, flexWrap: 'wrap' }}>
                 <button type="button" className="link-btn" onClick={() => setPolicyOpen(true)}>
                   Политика конфиденциальности (152-ФЗ)</button> <a href="/oferta/" style={{ color: "inherit", textDecoration: "underline", marginLeft: 8 }}>Публичная оферта</a> · <a href="/city/" style={{ color: "inherit", textDecoration: "underline", marginLeft: 8 }}>Города доставки (РБ и РФ)</a>
+              <a href="/articles/">Статьи и гиды по ремонту</a>
                 <button type="button" className="link-btn" style={{ color: 'var(--muted)' }} onClick={() => setAdminOpen(true)}>
                   Админ-панель
                 </button>
