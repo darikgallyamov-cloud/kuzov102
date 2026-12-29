@@ -1,4 +1,4 @@
-import { FestiveToyEasterEgg } from './components/FestiveToyEasterEgg';
+﻿import { FestiveToyEasterEgg } from './components/FestiveToyEasterEgg';
 import { Models200Catalog } from './components/Models200Catalog';
 import { SmartCartExtras } from './components/SmartCartExtras';
 import { SuperStoreModules } from './components/SuperStoreModules';
@@ -1303,7 +1303,7 @@ function App() {
                         })[0];
 
                         const tableHeader = (
-                          <div
+                          <div className="supplier-offer-header"
                             style={{
                               display: 'grid',
                               gridTemplateColumns: '1.3fr 1fr 1fr 2fr 0.8fr 0.9fr auto',
@@ -1328,7 +1328,7 @@ function App() {
 
                         const renderRow = (offer: SupplierOffer, idx: number) => (
                           <div
-                            key={offer.brand + '-' + offer.article + '-' + offer.warehouse + '-' + idx}
+                            key={offer.brand + '-' + offer.article + '-' + offer.warehouse + '-' + idx} className="supplier-offer-row"
                             style={{
                               display: 'grid',
                               gridTemplateColumns: '1.3fr 1fr 1fr 2fr 0.8fr 0.9fr auto',
@@ -2125,3 +2125,4 @@ function App() {
 }
 
 export default App;
+
