@@ -284,7 +284,7 @@ function App() {
   const [apiQueriedCode, setApiQueriedCode] = useState('');
   const [apiBrandFilter, setApiBrandFilter] = useState('Все');
   const [apiOnlyDirect, setApiOnlyDirect] = useState(false);
-  const [showAllDirect, setShowAllDirect] = useState(false);
+  const [showAllDirect, setShowAllDirect] = useState(false); const [selectedDirectBrand, setSelectedDirectBrand] = useState('');
 
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
@@ -1292,7 +1292,7 @@ function App() {
                           const normA = String(o.article || '').toUpperCase().replace(/[^A-Z0-9А-ЯЁ]/gi, '');
                           return !normQ || normA === normQ;
                         };
-                        const directOffers = filteredApiOffers.filter(isDirectMatch);
+                        const rawDirectOffers = filteredApiOffers.filter(isDirectMatch); const directBrandMap = new Map(); rawDirectOffers.forEach(o => { const bKey = String(o.brand || '').trim().toUpperCase(); if (!bKey) return; const prev = directBrandMap.get(bKey); if (!prev || o.price < prev.price) directBrandMap.set(bKey, { key: bKey, label: String(o.brand).trim(), name: String(o.name || '').trim(), price: o.price }); }); const directBrandsList = Array.from(directBrandMap.values()); const activeDirectBrand = selectedDirectBrand && directBrandMap.has(selectedDirectBrand) ? selectedDirectBrand : ''; const directOffers = activeDirectBrand ? rawDirectOffers.filter(o => String(o.brand || '').trim().toUpperCase() === activeDirectBrand) : rawDirectOffers;
                         const crossOffers = filteredApiOffers.filter((o) => !isDirectMatch(o));
                         const visibleDirect = showAllDirect ? directOffers : directOffers.slice(0, 3);
 
@@ -1390,7 +1390,7 @@ function App() {
                               <strong style={{ fontSize: 15, color: '#fff' }}>Запрошенный номер</strong>
                               <span style={{ fontSize: 12, color: '#94a3b8' }}>{directOffers.length} предложений</span>
                             </div>
-                            {visibleDirect.length > 0 && tableHeader}
+                            {directBrandsList.length > 1 && (<div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '10px 12px', marginBottom: 8, borderRadius: 10, background: 'rgba(59,130,246,0.10)', border: '1px solid rgba(59,130,246,0.35)' }}><div style={{ fontSize: 12, fontWeight: 700, color: '#93c5fd' }}>Уточните производителя для артикула {apiQueriedCode}:</div><div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}><button type="button" onClick={() => setSelectedDirectBrand('')} style={{ padding: '6px 10px', borderRadius: 8, border: !activeDirectBrand ? '1px solid #f97316' : '1px solid rgba(255,255,255,0.16)', background: !activeDirectBrand ? 'rgba(249,115,22,0.22)' : 'rgba(15,23,42,0.75)', color: '#fff', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>Все бренды ({directBrandsList.length})</button>{directBrandsList.map(b => (<button key={b.key} type="button" onClick={() => setSelectedDirectBrand(b.key)} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 10px', borderRadius: 8, border: activeDirectBrand === b.key ? '1px solid #f97316' : '1px solid rgba(255,255,255,0.16)', background: activeDirectBrand === b.key ? 'rgba(249,115,22,0.22)' : 'rgba(15,23,42,0.75)', color: '#fff', fontSize: 12, cursor: 'pointer', textAlign: 'left' }}><strong style={{ color: '#fbbf24' }}>{b.label}</strong><span style={{ color: '#cbd5e1', maxWidth: 210, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.name}</span><span style={{ color: '#4ade80', fontWeight: 700 }}>от {b.price.toLocaleString('ru-RU')} ₽</span></button>))}</div></div>)}{visibleDirect.length > 0 && tableHeader}
                             {visibleDirect.map((offer, idx) => renderRow(offer, idx))}
                             {!showAllDirect && directOffers.length > 3 && (
                               <button
@@ -1566,7 +1566,7 @@ function App() {
                         const artCode = (toArticles[toBrand] && toArticles[toBrand][part]) || part;
                         setCategory('Все');
                         setOnlyInStock(false);
-                        setShowAllDirect(false);
+                        setShowAllDirect(false); setSelectedDirectBrand('');
                         setQuery(artCode);
                         runSupplierSearch(artCode);
                         setShowToCatalog(false);
@@ -2125,4 +2125,5 @@ function App() {
 }
 
 export default App;
+
 
